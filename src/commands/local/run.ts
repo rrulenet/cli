@@ -83,6 +83,13 @@ export default class LocalRun extends BaseCommand<typeof LocalRun> {
 
       let keepRunning = true;
       let cycleCount = 0;
+      const blocked = new Set<string>();
+      const onBlocked = (id: string, message: string) => {
+        if (blocked.has(id)) return;
+        blocked.add(id);
+        summary.skipped += 1;
+        console.error(`Skipped local schedule ${id}: ${message}`);
+      };
       const stop = () => {
         keepRunning = false;
       };
@@ -98,6 +105,7 @@ export default class LocalRun extends BaseCommand<typeof LocalRun> {
             maxRetries: flags["max-retries"],
             backoffMs: flags["backoff-ms"],
             jsonMode: this.jsonMode,
+            onBlocked,
           });
 
           if (flags.once) break;
@@ -111,7 +119,7 @@ export default class LocalRun extends BaseCommand<typeof LocalRun> {
       }
 
       output(summary, this.jsonMode);
-      if (summary.failed > 0) process.exitCode = 1;
+      if (summary.failed > 0 || summary.skipped > 0) process.exitCode = 1;
     } finally {
       local.releaseRunnerLock(db, owner);
     }
@@ -134,11 +142,12 @@ async function runCycle(
     maxRetries: number;
     backoffMs: number;
     jsonMode: boolean;
+    onBlocked: (id: string, message: string) => void;
   },
 ): Promise<void> {
-  summary.recovered += local.recoverInterruptedRuns(db, new Date().toISOString());
+  summary.recovered += local.recoverInterruptedRuns(db, new Date().toISOString(), options.onBlocked);
   const nowIso = new Date().toISOString();
-  const dueSchedules = local.listDueLocalSchedules(db, nowIso);
+  const dueSchedules = local.listDueLocalSchedules(db, nowIso, options.onBlocked);
 
   for (const schedule of dueSchedules) {
     const startedAt = new Date().toISOString();

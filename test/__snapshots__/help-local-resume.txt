@@ -1,0 +1,24 @@
+Resume a local schedule
+
+USAGE
+  $ rrulenet local resume ID [--json] [--adopt-calendar | --adopt-elapsed
+    <value>]
+
+ARGUMENTS
+  ID  Schedule id
+
+FLAGS
+  --adopt-calendar         Explicitly adopt calendar semantics for a reviewed
+                           legacy definition
+  --adopt-elapsed=<value>  Adopt a fixed duration for a reviewed simple legacy
+                           rule, preserving its anchor and bounds
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+EXAMPLES
+  $ rrulenet local resume 2f6de5f1-6b29-4f18-88fb-68ac7c4b3e31
+
+  $ rrulenet local resume 2f6de5f1 --adopt-calendar
+
+  $ rrulenet local resume 2f6de5f1 --adopt-elapsed PT1M

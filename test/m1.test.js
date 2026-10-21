@@ -124,6 +124,8 @@ test("help output snapshots stay stable", async () => {
     ["help-list.txt", ["list", "--help"]],
     ["help-simulate.txt", ["simulate", "--help"]],
     ["help-local-add.txt", ["local", "add", "--help"]],
+    ["help-local-get.txt", ["local", "get", "--help"]],
+    ["help-local-resume.txt", ["local", "resume", "--help"]],
     ["help-local-service-print.txt", ["local", "service", "print", "--help"]],
     ["help-cloud-add.txt", ["cloud", "add", "--help"]],
     ["help-cloud-list.txt", ["cloud", "list", "--help"]],

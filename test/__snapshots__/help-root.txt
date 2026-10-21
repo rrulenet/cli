@@ -15,4 +15,4 @@ TOPICS
 COMMANDS
   help      Display help for rrulenet
   list      List schedules from local/cloud/all
-  simulate  Simulate future occurrences for an RRule
+  simulate  Simulate a calendar rule or elapsed cadence

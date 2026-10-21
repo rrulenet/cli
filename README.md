@@ -46,7 +46,7 @@ Recurring schedules seem simple until real-world constraints appear:
 - end-of-month and leap-year edge cases
 - reliability over time
 
-`rrulenet` gives you a deterministic RRULE-based model for both local execution and cloud-managed schedules.
+`rrulenet` provides calendar rules and fixed-duration cadences for local execution, alongside cloud-managed schedules.
 
 ## What this CLI does
 
@@ -83,6 +83,46 @@ Override with:
 ```bash
 RRULENET_DATA_DIR=/path/to/data rrulenet local list
 ```
+
+## Calendar and elapsed local schedules (0.2.0)
+
+An RRULE uses the local calendar clock: the first autumn passage, and spring
+resolution using the pre-transition offset. To request a fixed elapsed cadence,
+use `--elapsed` instead of the positional RRULE:
+
+```bash
+rrulenet simulate --elapsed PT30M --dtstart 2026-10-24T23:30:00Z --timezone Europe/Paris --count 6 --json
+rrulenet local add --elapsed PT30M --dtstart 2026-10-24T23:30:00Z -- echo sync
+```
+
+Durations use ISO 8601 notation: `P` starts the duration, and `T` introduces
+the hours/minutes/seconds part.
+
+| Duration | Meaning |
+| --- | --- |
+| `PT5S` | 5 seconds |
+| `PT1M` | 1 minute |
+| `PT30M` | 30 minutes |
+| `PT1H30M` | 1 hour and 30 minutes |
+| `PT24H` | Exactly 24 elapsed hours |
+
+`P1M` means one calendar month, whereas `PT1M` means one minute.
+`--elapsed` and `--adopt-elapsed` accept only positive time durations totaling
+whole seconds. Calendar units such as `P1D` (one day) or `P1M` (one month) are
+rejected. Use `PT24H` for exactly 24 elapsed hours; a local calendar day can
+span 23 or 25 hours across a DST transition.
+
+The exact anchor is persisted and is retained through completion, pause, and resume.
+The local CLI accepts timestamps at millisecond precision; finer input is
+rejected rather than truncated by the SQLite runner. The library API retains
+nanosecond precision.
+SQLite stores versioned native recurrence JSON in `recurrence_json`; the
+`rrule` column remains a human-readable input label for elapsed schedules.
+
+Existing local schedules require explicit adoption before they can run with
+0.2.0. Stop runners and back up the local store before upgrading. Follow the
+[migration guide](./MIGRATION.md) for calendar or elapsed adoption, before/after
+checks, test rehearsals, and rollback instructions. Hosted migration is separate.
 
 ## Cloud setup
 

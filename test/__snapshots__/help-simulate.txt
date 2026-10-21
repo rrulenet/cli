@@ -1,15 +1,16 @@
-Simulate future occurrences for an RRule
+Simulate a calendar rule or elapsed cadence
 
 USAGE
-  $ rrulenet simulate RRULE [--json] [--dtstart <value>] [--timezone
-    <value>] [--count <value>]
+  $ rrulenet simulate [RRULE] [--json] [--elapsed <value>] [--dtstart
+    <value>] [--timezone <value>] [--count <value>]
 
 ARGUMENTS
-  RRULE  RRule expression
+  [RRULE]  RRule expression
 
 FLAGS
   --count=<value>     [default: 10] Number of occurrences to return
   --dtstart=<value>   Start datetime. Defaults to now.
+  --elapsed=<value>   Fixed elapsed duration, for example PT30M
   --timezone=<value>  [default: UTC] IANA timezone
 
 GLOBAL FLAGS
@@ -17,5 +18,7 @@ GLOBAL FLAGS
 
 EXAMPLES
   $ rrulenet simulate "FREQ=DAILY;BYHOUR=9;BYMINUTE=0;BYSECOND=0" --count 5
+
+  $ rrulenet simulate --elapsed PT30M --dtstart 2026-10-24T23:30:00Z --timezone Europe/Paris --count 6
 
   $ rrulenet simulate "FREQ=WEEKLY;BYDAY=MO,WE,FR;BYHOUR=18;BYMINUTE=30;BYSECOND=0" --dtstart 20260401T120000 --timezone Europe/Paris --count 6 --json

@@ -8,6 +8,7 @@ TOPICS
 
 COMMANDS
   local add     Add a local schedule
+  local get     Inspect a local schedule and its temporal adoption records
   local list    List local schedules
   local pause   Pause a local schedule
   local remove  Remove a local schedule

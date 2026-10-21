@@ -1,5 +1,6 @@
 import { Temporal } from "temporal-polyfill";
-import { parse as parseRecurrence } from "@rrulenet/recurrence";
+import { Recurrence, parse as parseRecurrence } from "@rrulenet/recurrence";
+import { CliError } from './errors.js';
 
 export function parseISOToZonedDateTime(
   isoString: string,
@@ -15,6 +16,10 @@ export function parseISOToZonedDateTime(
       const basic = parseBasicDateTime(isoString, timezone);
       if (basic) return basic;
 
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(isoString)) {
+        return Temporal.PlainDateTime.from(isoString).toZonedDateTime(timezone);
+      }
+
       const parsed = Date.parse(isoString);
       if (!Number.isNaN(parsed)) {
         return Temporal.Instant.fromEpochMilliseconds(parsed).toZonedDateTimeISO(timezone);
@@ -26,10 +31,12 @@ export function parseISOToZonedDateTime(
 }
 
 export function normalizeDateInput(input: string, timezone: string): string {
-  return parseISOToZonedDateTime(input, timezone).toInstant().toString();
+  const value = parseISOToZonedDateTime(input, timezone).toInstant();
+  if (value.epochNanoseconds % 1_000_000n) throw new CliError('Local CLI timestamps require whole milliseconds', 2);
+  return value.toString();
 }
 
-function createRule(rruleString: string, dtstartIso: string, timezone: string) {
+export function createRule(rruleString: string, dtstartIso: string, timezone: string) {
   const dtstart = parseISOToZonedDateTime(dtstartIso, timezone);
   return parseRecurrence({
     rruleString,
@@ -118,4 +125,13 @@ function parseBasicDateTime(input: string, timezone: string): Temporal.ZonedDate
     `${year}-${month}-${day}T${hour}:${minute}:${second}.${normalizedMilliseconds}`,
   );
   return plain.toZonedDateTime(timezone);
+}
+
+
+export function createElapsed(every: string, dtstartIso: string, timezone: string): Recurrence {
+  try {
+    return Recurrence.elapsed({start: Temporal.Instant.from(normalizeDateInput(dtstartIso, timezone)), every, tzid: timezone});
+  } catch (error) {
+    throw new CliError((error as Error).message, 2);
+  }
 }

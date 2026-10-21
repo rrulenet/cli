@@ -12,7 +12,7 @@ export default class LocalList extends BaseCommand<typeof LocalList> {
     this.getValidatedConfig();
     const local = await import("../../local-store.js");
     const db = local.openLocalStore();
-    const rows = local.listLocalSchedules(db).map((row) => toOutputRowFromLocal(row));
+    const rows = local.listLocalSchedules(db).map((row) => toOutputRowFromLocal(row, local.inspectLocalRecurrence(row)));
     outputList(rows, this.jsonMode);
   }
 }

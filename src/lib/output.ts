@@ -1,5 +1,7 @@
 import pc from "picocolors";
 import Table from "cli-table3";
+import type {LocalScheduleRow, inspectLocalRecurrence} from "../local-store.js";
+import type {RecurrenceJson} from "@rrulenet/recurrence";
 import type {
   CloudSchedule,
   CloudScheduleExecutions,
@@ -17,20 +19,13 @@ export interface OutputRow {
   target: string;
   next_occurrence: string | null;
   created_at: string | null;
+  dtstart?: string;
+  source_kind?: "calendar" | "elapsed" | "legacy" | "invalid";
+  recurrence?: RecurrenceJson | null;
+  temporal_error?: string | null;
 }
 
-export interface LocalScheduleRecord {
-  id: string;
-  name?: string | null;
-  status: string;
-  timezone: string;
-  rrule: string;
-  command: string;
-  next_occurrence: string | null;
-  created_at: string;
-}
-
-export function toOutputRowFromLocal(row: LocalScheduleRecord): OutputRow {
+export function toOutputRowFromLocal(row: LocalScheduleRow, temporal: ReturnType<typeof inspectLocalRecurrence>): OutputRow {
   return {
     origin: "local",
     id: row.id,
@@ -41,6 +36,8 @@ export function toOutputRowFromLocal(row: LocalScheduleRecord): OutputRow {
     target: row.command,
     next_occurrence: row.next_occurrence,
     created_at: row.created_at,
+    dtstart: row.dtstart,
+    ...temporal,
   };
 }
 
@@ -118,9 +115,9 @@ export function outputList(rows: OutputRow[], jsonMode: boolean): void {
     table.push([
       row.origin,
       formatDisplayId(row.id),
-      colorStatus(row.status),
+      colorStatus(row.temporal_error ? `${row.status} (${row.source_kind})` : row.status),
       row.timezone,
-      truncateCell(row.input || row.rrule, 32),
+      truncateCell(displaySchedule(row), 32),
       truncateCell(row.target || "-", 24),
       formatNextOccurrence(row.next_occurrence, row.status),
     ]);
@@ -266,9 +263,9 @@ function outputListCompact(rows: OutputRow[]): void {
   for (const [index, row] of rows.entries()) {
     console.log(`${pc.cyan("Origin")}: ${row.origin}`);
     console.log(`${pc.cyan("Id")}: ${formatDisplayId(row.id)}`);
-    console.log(`${pc.cyan("Status")}: ${row.status}`);
+    console.log(`${pc.cyan("Status")}: ${row.status}${row.temporal_error ? ` (${row.source_kind})` : ""}`);
     console.log(`${pc.cyan("Timezone")}: ${row.timezone}`);
-    console.log(`${pc.cyan("Schedule")}: ${truncateCell(row.input || row.rrule, valueWidth)}`);
+    console.log(`${pc.cyan("Schedule")}: ${truncateCell(displaySchedule(row), valueWidth)}`);
     console.log(`${pc.cyan("Target")}: ${truncateCell(row.target || "-", valueWidth)}`);
     console.log(
       `${pc.cyan("Next occurrence")}: ${truncateCell(formatNextOccurrence(row.next_occurrence, row.status), valueWidth)}`,
@@ -278,6 +275,14 @@ function outputListCompact(rows: OutputRow[]): void {
       console.log("");
     }
   }
+}
+
+function displaySchedule(row: OutputRow): string {
+  if (row.source_kind === "elapsed" && row.recurrence?.kind === "input") {
+    const entry = row.recurrence.include[0];
+    if (entry && "elapsed" in entry) return `elapsed ${entry.elapsed.every}`;
+  }
+  return row.input || row.rrule;
 }
 
 function getLegacyCloudRrule(schedule: CloudSchedule): string {

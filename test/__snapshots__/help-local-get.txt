@@ -1,0 +1,13 @@
+Inspect a local schedule and its temporal adoption records
+
+USAGE
+  $ rrulenet local get ID [--json]
+
+ARGUMENTS
+  ID  Schedule id or unique prefix
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+EXAMPLES
+  $ rrulenet local get 2f6de5f1 --json

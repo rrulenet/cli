@@ -26,7 +26,7 @@ export async function listCombined(config: CliConfig, origin: "local" | "cloud" 
   if (origin === "all" || origin === "local") {
     const local = await import("../local-store.js");
     const db = local.openLocalStore();
-    rows.push(...local.listLocalSchedules(db).map((row) => toOutputRowFromLocal(row)));
+    rows.push(...local.listLocalSchedules(db).map((row) => toOutputRowFromLocal(row, local.inspectLocalRecurrence(row))));
   }
 
   if (origin === "all" || origin === "cloud") {
