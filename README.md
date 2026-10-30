@@ -84,7 +84,7 @@ Override with:
 RRULENET_DATA_DIR=/path/to/data rrulenet local list
 ```
 
-## Calendar and elapsed local schedules (0.2.0)
+## Calendar and elapsed local schedules
 
 An RRULE uses the local calendar clock: the first autumn passage, and spring
 resolution using the pre-transition offset. To request a fixed elapsed cadence,
@@ -116,13 +116,9 @@ The exact anchor is persisted and is retained through completion, pause, and res
 The local CLI accepts timestamps at millisecond precision; finer input is
 rejected rather than truncated by the SQLite runner. The library API retains
 nanosecond precision.
-SQLite stores versioned native recurrence JSON in `recurrence_json`; the
-`rrule` column remains a human-readable input label for elapsed schedules.
 
-Existing local schedules require explicit adoption before they can run with
-0.2.0. Stop runners and back up the local store before upgrading. Follow the
-[migration guide](./MIGRATION.md) for calendar or elapsed adoption, before/after
-checks, test rehearsals, and rollback instructions. Hosted migration is separate.
+If you are upgrading an existing local store, follow the
+[migration guide](./MIGRATION.md) before restarting its runner.
 
 ## Cloud setup
 
@@ -255,36 +251,6 @@ To change the polling interval or binary path:
 ```bash
 rrulenet local service print --target systemd-user --interval-ms 10000 --bin /absolute/path/to/rrulenet
 ```
-
-## Dev
-
-For development, `npm link` exposes the global `rrulenet` binary from your local
-checkout without a separate global install:
-
-```bash
-cd cli
-npm install
-npm run build
-npm link
-rrulenet --help
-```
-
-## Notes
-
-The local scheduler uses Node's native `node:sqlite` module.
-
-On current Node 24+ releases, `node:sqlite` does not require the old
-`--experimental-sqlite` flag anymore. Node may still print an
-`ExperimentalWarning` when the module is loaded.
-
-If you want to hide that warning when running the CLI, use:
-
-```bash
-NODE_OPTIONS=--disable-warning=ExperimentalWarning rrulenet local list
-```
-
-This suppresses `ExperimentalWarning` messages for the Node process. We do not
-recommend using broader flags such as `--no-warnings`.
 
 ## License
 
