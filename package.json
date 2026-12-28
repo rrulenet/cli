@@ -70,10 +70,9 @@
   },
   "dependencies": {
     "@oclif/core": "^5.1.9",
-    "@rrulenet/recurrence": "^0.2.0",
+    "@rrulenet/recurrence": "^0.3.0",
     "cli-table3": "^0.6.5",
     "picocolors": "^1.1.1",
-    "temporal-polyfill": "^1.0.6",
     "yocto-spinner": "^1.2.2"
   },
   "devDependencies": {
@@ -81,6 +80,6 @@
     "typescript": "6.0.3"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.0.0"
   }
 }

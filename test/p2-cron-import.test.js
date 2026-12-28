@@ -4,6 +4,8 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { cronToRRule } from "../dist/cron-utils.js";
+import { computeOccurrences, normalizeDateInput } from "../dist/rrule-utils.js";
 
 function makeTempDir() {
   return mkdtempSync(join(tmpdir(), "rrulenet-cli-cron-"));
@@ -28,6 +30,20 @@ function runCli(args) {
     stderr: result.stderr ?? "",
   };
 }
+
+test("cron imports can be simulated without inheriting the import clock's seconds or fractions", (t) => {
+  const instant = Temporal.Instant.from("2026-10-25T00:59:42.123987654Z");
+  t.mock.method(Temporal.Now, "zonedDateTimeISO", zone => instant.toZonedDateTimeISO(zone));
+  for (const [expression, start, first] of [
+    ["0 9 * * 1", "2026-10-25T01:00:00Z", "2026-10-26T08:00:00.000Z"],
+    ["15 0 9 * * 1", "2026-10-25T00:59:43Z", "2026-10-26T08:00:15.000Z"],
+  ]) {
+    const { rrule, dtstart, timezone } = cronToRRule(expression, "Europe/Paris");
+    assert.equal(dtstart, start);
+    assert.equal(normalizeDateInput(dtstart, timezone), dtstart);
+    assert.deepEqual(computeOccurrences(rrule, dtstart, timezone, 1), [first]);
+  }
+});
 
 test("import cron converts a weekly cron expression to rrule", () => {
   const result = runCli(["import", "cron", "0 9 * * 1", "--timezone", "Europe/Paris", "--json"]);

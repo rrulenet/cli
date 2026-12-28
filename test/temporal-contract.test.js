@@ -5,8 +5,36 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { Recurrence } from '@rrulenet/recurrence';
-import { createElapsed, createRule } from '../dist/rrule-utils.js';
+import { createElapsed, createRule, parseISOToZonedDateTime } from '../dist/rrule-utils.js';
 import { openLocalStore, addLocalSchedule, listDueLocalSchedules, updateLocalStatus, completeLocalScheduleRun } from '../dist/local-store.js';
+
+test('the launcher reports missing native Temporal once before command discovery', () => {
+  const result = spawnSync(process.execPath, [
+    '--import=data:text/javascript,delete%20globalThis.Temporal', './bin/run.js', 'simulate', 'FREQ=DAILY',
+  ], {cwd: new URL('..', import.meta.url), encoding: 'utf8'});
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr.trim(), /^rrulenet requires Node\.js 26 or later with native Temporal enabled\.$/);
+});
+
+test('native parsing preserves a second fold start while the calendar advances to the next slot', () => {
+  const zone = 'Europe/Paris';
+  const instant = '2026-10-25T01:30:00.123Z';
+  const values = [
+    parseISOToZonedDateTime('2026-10-25T02:30:00.123+01:00[Europe/Paris]', zone),
+    parseISOToZonedDateTime('20261025T013000.123Z', zone),
+    createElapsed('PT1H', instant, zone).first(),
+  ];
+  for (const value of values) {
+    assert(value instanceof Temporal.ZonedDateTime);
+    assert.equal(value.timeZoneId, zone);
+    assert.equal(value.toInstant().toString(), instant);
+  }
+  // The calendar's first 02:30 precedes the requested start, so the first eligible slot is 03:30.
+  const first = createRule('FREQ=HOURLY;COUNT=1', instant, zone).first();
+  assert(first instanceof Temporal.ZonedDateTime);
+  assert.equal(first.toString(), '2026-10-25T03:30:00.123+01:00[Europe/Paris]');
+});
 
 test('CLI calendar and elapsed helpers distinguish the autumn transition', () => {
   const start = '2026-10-24T23:30:00Z';

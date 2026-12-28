@@ -42,6 +42,43 @@ function cli(dir, args) {
   });
 }
 
+test('simulate applies the selected time to Hebrew New Year', () => withStore((_db, dir) => {
+  const rule = 'FREQ=YEARLY;RSCALE=HEBREW;BYMONTH=1;BYMONTHDAY=1;BYHOUR=9;BYMINUTE=0;BYSECOND=0;COUNT=3';
+  const result = cli(dir, ['simulate', rule, '--dtstart', '20261228T112328Z', '--json']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).occurrences, [
+    '2027-10-02T09:00:00.000Z', '2028-09-21T09:00:00.000Z', '2029-09-10T09:00:00.000Z',
+  ]);
+}));
+
+test('CLI 0.2.0 calendar and elapsed rows resume across a fold without adoption', () => withStore(db => {
+  // Persist the original definitions independently of the current serializer.
+  const start = '2026-10-24T23:30:00Z';
+  const tzid = 'Europe/Paris';
+  const fixtures = [
+    ['FREQ=HOURLY;COUNT=4', {
+      temporalVersion: 2, kind: 'input', start: '2026-10-25T01:30:00+02:00[Europe/Paris]', tzid,
+      include: [{rule: {freq: 'HOURLY', start, tzid, interval: 1, count: 4}}], exclude: [],
+    }, '2026-10-25T02:30:00.000Z'],
+    ['elapsed PT1H', {
+      temporalVersion: 2, kind: 'input', start: null, tzid,
+      include: [{elapsed: {start, every: 'PT3600S', tzid}}], exclude: [],
+    }, '2026-10-25T01:30:00.000Z'],
+  ];
+  for (const [rrule, definition, expected] of fixtures) {
+    const row = addLocalSchedule(db, {...input, dtstart: start});
+    const json = JSON.stringify(definition);
+    db.prepare('UPDATE local_schedules SET rrule = ?, recurrence_json = ? WHERE id = ?').run(rrule, json, row.id);
+    const stored = getLocalSchedule(db, row.id);
+    assert.equal(inspectLocalRecurrence(stored).temporal_error, null);
+    completeLocalScheduleRun(db, stored, '2026-10-25T00:30:00Z');
+    const updated = getLocalSchedule(db, row.id);
+    assert.equal(updated.next_occurrence, expected);
+    assert.equal(updated.recurrence_json, json);
+    assert.deepEqual(listLocalAdoptions(db, row.id), []);
+  }
+}));
+
 test('versioned additive schema migration preserves legacy rows and is repeatable', () => withStore((db) => {
   const row = legacy(db);
   db.exec('DROP TABLE local_schedule_adoptions; ALTER TABLE local_schedules DROP COLUMN recurrence_json; PRAGMA user_version = 0');

@@ -1,4 +1,18 @@
-# Migrate local schedules to CLI 0.2.0
+# Migrate local schedules
+
+## Upgrade to native Temporal
+
+Use Node.js 26 or later with native Temporal enabled, including for any
+background service running the CLI. Existing `temporalVersion: 2` calendar
+and elapsed schedules remain readable without adoption or a schema change.
+Local timestamps still require whole milliseconds.
+
+With `@rrulenet/recurrence` 0.3.x, monthly and yearly Hebrew, Chinese and
+Indian rules honor explicit hour, minute and second selectors. Review
+affected schedules with `simulate` and compare the results with the stored
+next occurrence before restarting a runner.
+
+## Adopt legacy schedules from before CLI 0.2.0
 
 Existing rows without native JSON cannot execute or resume automatically.
 Before upgrading an existing store, stop every runner and service and take a

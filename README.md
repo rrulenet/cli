@@ -59,7 +59,8 @@ Use `rrulenet` to:
 
 ## Requirements
 
-- Node.js 24+
+- Node.js 26 or later with native Temporal enabled. The CLI uses
+  `@rrulenet/recurrence` 0.3.x and no longer installs a Temporal polyfill.
 
 ## Installation
 
@@ -85,6 +86,10 @@ RRULENET_DATA_DIR=/path/to/data rrulenet local list
 ```
 
 ## Calendar and elapsed local schedules
+
+`rrulenet import cron` aligns the generated `dtstart` to the first whole
+minute at or after import for five fields, or the first whole second for
+six fields. Reuse that start and the returned timezone when simulating the rule.
 
 An RRULE uses the local calendar clock: the first autumn passage, and spring
 resolution using the pre-transition offset. To request a fixed elapsed cadence,

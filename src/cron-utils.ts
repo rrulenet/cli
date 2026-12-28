@@ -1,5 +1,3 @@
-import { Temporal } from "temporal-polyfill";
-
 export interface CronToRRuleResult {
   rrule: string;
   dtstart: string;
@@ -86,7 +84,11 @@ export function cronToRRule(cronExpression: string, timezone: string): CronToRRu
   }
 
   const rrule = parts.join(";");
-  const dtstart = Temporal.Now.zonedDateTimeISO(timezone).toInstant().toString();
+  // RRULE inherits unspecified clock fields from DTSTART. Align the instant
+  // to cron precision without moving the start backwards across a DST fold.
+  const dtstart = Temporal.Now.zonedDateTimeISO(timezone).toInstant()
+    .round({ smallestUnit: fields.second ? "second" : "minute", roundingMode: "ceil" })
+    .toString();
 
   return {
     rrule,

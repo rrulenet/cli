@@ -1,4 +1,3 @@
-import { Temporal } from "temporal-polyfill";
 import { Recurrence, parse as parseRecurrence } from "@rrulenet/recurrence";
 import { CliError } from './errors.js';
 
