@@ -14,7 +14,7 @@ test('the launcher reports missing native Temporal once before command discovery
   ], {cwd: new URL('..', import.meta.url), encoding: 'utf8'});
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
-  assert.match(result.stderr.trim(), /^rrulenet requires Node\.js 26 or later with native Temporal enabled\.$/);
+  assert.match(result.stderr.trim(), /^rrulenet requires Node\.js 26\.5\.0 or later with native Temporal enabled\.$/);
 });
 
 test('native parsing preserves a second fold start while the calendar advances to the next slot', () => {

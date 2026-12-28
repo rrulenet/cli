@@ -42,14 +42,18 @@ function cli(dir, args) {
   });
 }
 
-test('simulate applies the selected time to Hebrew New Year', () => withStore((_db, dir) => {
-  const rule = 'FREQ=YEARLY;RSCALE=HEBREW;BYMONTH=1;BYMONTHDAY=1;BYHOUR=9;BYMINUTE=0;BYSECOND=0;COUNT=3';
-  const result = cli(dir, ['simulate', rule, '--dtstart', '20261228T112328Z', '--json']);
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout).occurrences, [
-    '2027-10-02T09:00:00.000Z', '2028-09-21T09:00:00.000Z', '2029-09-10T09:00:00.000Z',
-  ]);
-}));
+for (const [calendar, dates] of [
+  ['HEBREW', ['2027-10-02', '2028-09-21', '2029-09-10']],
+  ['CHINESE', ['2027-02-06', '2028-01-26', '2029-02-13']],
+  ['INDIAN', ['2027-03-22', '2028-03-21', '2029-03-22']],
+]) {
+  test(`simulate applies the selected time across years with RSCALE=${calendar}`, () => withStore((_db, dir) => {
+    const rule = `FREQ=YEARLY;RSCALE=${calendar};BYMONTH=1;BYMONTHDAY=1;BYHOUR=9;BYMINUTE=0;BYSECOND=0;COUNT=3`;
+    const result = cli(dir, ['simulate', rule, '--dtstart', '20261228T112328Z', '--json']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout).occurrences, dates.map(date => date + 'T09:00:00.000Z'));
+  }));
+}
 
 test('CLI 0.2.0 calendar and elapsed rows resume across a fold without adoption', () => withStore(db => {
   // Persist the original definitions independently of the current serializer.

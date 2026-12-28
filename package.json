@@ -1,6 +1,6 @@
 {
   "name": "@rrulenet/cli",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Command-line workflows for recurring jobs, local schedulers, and rrule.net cloud schedules.",
   "license": "MIT",
   "type": "module",
@@ -69,17 +69,17 @@
     "cloud:list": "npm run build && node ./bin/run.js cloud list"
   },
   "dependencies": {
-    "@oclif/core": "^5.1.9",
+    "@oclif/core": "^5.1.20",
     "@rrulenet/recurrence": "^0.3.0",
     "cli-table3": "^0.6.5",
     "picocolors": "^1.1.1",
     "yocto-spinner": "^1.2.2"
   },
   "devDependencies": {
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.12",
     "typescript": "6.0.3"
   },
   "engines": {
-    "node": ">=26.0.0"
+    "node": ">=26.5.0"
   }
 }

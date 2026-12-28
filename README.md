@@ -59,7 +59,7 @@ Use `rrulenet` to:
 
 ## Requirements
 
-- Node.js 26 or later with native Temporal enabled. The CLI uses
+- Node.js 26.5.0 or later with native Temporal enabled. The CLI uses
   `@rrulenet/recurrence` 0.3.x and no longer installs a Temporal polyfill.
 
 ## Installation

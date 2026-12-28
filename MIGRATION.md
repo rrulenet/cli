@@ -1,9 +1,10 @@
 # Migrate local schedules
 
-## Upgrade to native Temporal
+## Upgrade from CLI 0.2.0 to 0.3.0
 
-Use Node.js 26 or later with native Temporal enabled, including for any
-background service running the CLI. Existing `temporalVersion: 2` calendar
+Use Node.js 26.5.0 or later with native Temporal enabled, including for any
+background service running the CLI. Earlier Node 26 releases lack calendar
+arithmetic required by some RSCALE rules. Existing `temporalVersion: 2` calendar
 and elapsed schedules remain readable without adoption or a schema change.
 Local timestamps still require whole milliseconds.
 
@@ -11,6 +12,9 @@ With `@rrulenet/recurrence` 0.3.x, monthly and yearly Hebrew, Chinese and
 Indian rules honor explicit hour, minute and second selectors. Review
 affected schedules with `simulate` and compare the results with the stored
 next occurrence before restarting a runner.
+
+New cron imports align `dtstart` to a whole minute for five fields or a
+whole second for six fields. Existing schedules keep their stored start.
 
 ## Adopt legacy schedules from before CLI 0.2.0
 
