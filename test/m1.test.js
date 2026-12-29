@@ -293,6 +293,28 @@ test("simulate accepts compact datetime input", () => {
   rmSync(result.dataDir, { recursive: true, force: true });
 });
 
+for (const [limit, expected] of [
+  ["COUNT=3", ["2025-09-23T09:15:23.000Z", "2029-09-11T09:15:23.000Z", "2032-09-07T09:15:23.000Z"]],
+  ["UNTIL=20251231T235959Z", ["2025-09-23T09:15:23.000Z"]],
+]) {
+  test(`simulate intersects Hebrew month days and weekdays with ${limit}`, (t) => {
+    const result = runCli([
+      "simulate",
+      `FREQ=YEARLY;RSCALE=HEBREW;BYMONTH=1;BYMONTHDAY=1,2,3;BYDAY=TU;${limit}`,
+      "--dtstart",
+      "20250101T091523Z",
+      "--timezone",
+      "UTC",
+      "--json",
+    ]);
+    t.after(() => rmSync(result.dataDir, { recursive: true, force: true }));
+    assert.equal(result.status, 0, result.stderr);
+    const payload = JSON.parse(result.stdout);
+    assert.equal(payload.count, expected.length);
+    assert.deepEqual(payload.occurrences, expected);
+  });
+}
+
 test("simulate defaults dtstart to now", () => {
   const result = runCli([
     "simulate",

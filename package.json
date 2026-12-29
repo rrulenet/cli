@@ -1,6 +1,6 @@
 {
   "name": "@rrulenet/cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Command-line workflows for recurring jobs, local schedulers, and rrule.net cloud schedules.",
   "license": "MIT",
   "type": "module",
@@ -70,7 +70,7 @@
   },
   "dependencies": {
     "@oclif/core": "^5.1.20",
-    "@rrulenet/recurrence": "^0.3.0",
+    "@rrulenet/recurrence": "^0.3.1",
     "cli-table3": "^0.6.5",
     "picocolors": "^1.1.1",
     "yocto-spinner": "^1.2.2"

@@ -1,5 +1,17 @@
 # Migrate local schedules
 
+## Upgrade from CLI 0.3.0 to 0.3.1
+
+No database migration or schedule adoption is required. Node.js 26.5.0 or
+later with native Temporal remains required.
+
+The updated recurrence engine fixes how RSCALE rules combine selectors.
+For example, a Hebrew rule with `BYMONTHDAY=1,2,3;BYDAY=TU` now selects
+only Tuesdays among the first three days of the month. Upgrading leaves
+stored next occurrences unchanged. Before restarting a local runner, use
+`simulate` with the original start and time zone and compare the results
+with `local get <id>` for affected schedules.
+
 ## Upgrade from CLI 0.2.0 to 0.3.0
 
 Use Node.js 26.5.0 or later with native Temporal enabled, including for any
